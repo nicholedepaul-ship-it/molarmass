@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Molar Mass Practice</title>
+    <style>
+        /* --- Simple CSS Styles (No External Dependencies) --- */
+        :root {
+            --primary: #2563eb;       /* Blue */
+            --primary-hover: #1d4ed8;
+            --success-bg: #d1fae5;    /* Light Green */
+            --success-border: #10b981;/* Green Border */
+            --error-bg: #fee2e2;      /* Light Red */
+            --error-border: #ef4444;  /* Red Border */
+            --text-dark: #1e293b;
+            --text-light: #64748b;
+            --bg-color: #f1f5f9;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-dark);
+            margin: 0;
+            padding: 20px;
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        /* Header Styles */
+        header {
+            background: white;
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            border-left: 5px solid var(--primary);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        h1 { margin: 0; font-size: 1.5rem; color: var(--text-dark); }
+        .subtitle { color: var(--text-light); margin-top: 5px; font-size: 0.95rem; }
+
+        /* Buttons */
+        .btn-group { display: flex; gap: 10px; margin-top: 10px; }
+        
+        button {
+            cursor: pointer;
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: all 0.2s;
+        }
+
+        .btn-primary { background-color: var(--primary); color: white; }
+        .btn-primary:hover { background-color: var(--primary-hover); }
+        
+        .btn-secondary { background-color: #e2e8f0; color: #475569; }
+        .btn-secondary:hover { background-color: #cbd5e1; }
+
+        .btn-success { background-color: #059669; color: white; font-size: 1.1rem; padding: 12px 24px; }
+        .btn-success:hover { background-color: #047857; transform: scale(1.02); }
+
+        /* Card / Problem Styles */
+        .card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            position: relative;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .problem-number {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 2.5rem;
+            color: #e2e8f0;
+            font-weight: bold;
+            pointer-events: none;
+        }
+
+        .level-badge {
+            font-size: 0.75rem;
+            font-weight: bold;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+
+        h2 { margin-top: 0; color: var(--text-dark); font-size: 1.25rem; }
+        .compound-name { color: var(--primary); }
+
+        /* Form Elements */
+        label { display: block; font-weight: 600; color: #475569; margin-bottom: 8px; }
+        
+        input[type="text"], input[type="number"] {
+            padding: 8px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1); }
+
+        .flex-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .formula-input { font-family: sans-serif; font-weight: bold; flex-grow: 1; max-width: 300px; }
+
+        /* Calculation Grid */
+        .calc-container {
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 16px;
+            overflow-x: auto;
+        }
+
+        .setup-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+            white-space: nowrap;
+        }
+        
+        .setup-row input { text-align: center; }
+        .w-small { width: 60px; }
+        .w-medium { width: 90px; }
+        .w-large { width: 110px; }
+        
+        .operator { font-weight: bold; color: #94a3b8; user-select: none; }
+        .unit-display { background-color: #f1f5f9; font-size: 0.8rem; color: #64748b; }
+
+        /* Feedback States */
+        .feedback { margin-top: 8px; font-size: 0.9rem; font-weight: 600; display: none; }
+        .feedback.show { display: block; }
+        .text-success { color: #059669; }
+        .text-error { color: #dc2626; }
+        .text-warning { color: #d97706; }
+
+        .correct { background-color: var(--success-bg) !important; border-color: var(--success-border) !important; }
+        .incorrect { background-color: var(--error-bg) !important; border-color: var(--error-border) !important; }
+
+        /* Final Answer Section */
+        .final-answer {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            align-items: flex-end;
+        }
+
+        /* Animations */
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Print Styles */
+        @media print {
+            body { background: white; padding: 0; }
+            header, .no-print { display: none; }
+            .card { box-shadow: none; border: none; border-bottom: 2px solid #ccc; border-radius: 0; page-break-inside: avoid; }
+            input { border: none !important; border-bottom: 1px solid #000 !important; border-radius: 0 !important; background: transparent !important; padding: 0 !important; }
+            .correct, .incorrect { background: transparent !important; border-color: black !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <div>
+                <h1>Molar Mass Practice</h1>
+                <div class="subtitle">Progressive Difficulty: Level 1 &rarr; Level 2 &rarr; Level 3</div>
+            </div>
+            <div class="btn-group no-print">
+                <button onclick="generateProblems()" class="btn-primary">New Set</button>
+                <button onclick="window.print()" class="btn-secondary">Print</button>
+            </div>
+        </header>
+
+        <!-- Problems Area -->
+        <div id="problems-container"></div>
+
+        <!-- Check All Button -->
+        <div style="text-align: center; margin-top: 40px;" class="no-print">
+            <button onclick="checkAnswers()" class="btn-success">Check Final Masses</button>
+        </div>
+    </div>
+
+    <script>
+        // --- Database ---
+        const compoundsLevel1 = [
+            { name: "Sodium Chloride", formula: "NaCl", mass: 58.443, rows: 2, elements: [{sym: "Na", m: 22.990, q: 1}, {sym: "Cl", m: 35.453, q: 1}] },
+            { name: "Magnesium Oxide", formula: "MgO", mass: 40.304, rows: 2, elements: [{sym: "Mg", m: 24.305, q: 1}, {sym: "O", m: 15.999, q: 1}] },
+            { name: "Silver Chloride", formula: "AgCl", mass: 143.321, rows: 2, elements: [{sym: "Ag", m: 107.868, q: 1}, {sym: "Cl", m: 35.453, q: 1}] },
+            { name: "Potassium Chloride", formula: "KCl", mass: 74.551, rows: 2, elements: [{sym: "K", m: 39.098, q: 1}, {sym: "Cl", m: 35.453, q: 1}] },
+            { name: "Lithium Sulfide", formula: "Li2S", mass: 45.947, rows: 2, elements: [{sym: "Li", m: 6.941, q: 2}, {sym: "S", m: 32.065, q: 1}] },
+            { name: "Carbon Dioxide", formula: "CO2", mass: 44.009, rows: 2, elements: [{sym: "C", m: 12.011, q: 1}, {sym: "O", m: 15.999, q: 2}] },
+            { name: "Sulfur Dioxide", formula: "SO2", mass: 64.063, rows: 2, elements: [{sym: "S", m: 32.065, q: 1}, {sym: "O", m: 15.999, q: 2}] }
+        ];
+
+        const compoundsLevel2 = [
+            { name: "Aluminum Oxide", formula: "Al2O3", mass: 101.961, rows: 2, elements: [{sym: "Al", m: 26.982, q: 2}, {sym: "O", m: 15.999, q: 3}] },
+            { name: "Iron (III) Oxide", formula: "Fe2O3", mass: 159.687, rows: 2, elements: [{sym: "Fe", m: 55.845, q: 2}, {sym: "O", m: 15.999, q: 3}] },
+            { name: "Iron (II) Chloride", formula: "FeCl2", mass: 126.751, rows: 2, elements: [{sym: "Fe", m: 55.845, q: 1}, {sym: "Cl", m: 35.453, q: 2}] },
+            { name: "Lead (IV) Oxide", formula: "PbO2", mass: 239.198, rows: 2, elements: [{sym: "Pb", m: 207.200, q: 1}, {sym: "O", m: 15.999, q: 2}] },
+            { name: "Copper (I) Oxide", formula: "Cu2O", mass: 143.091, rows: 2, elements: [{sym: "Cu", m: 63.546, q: 2}, {sym: "O", m: 15.999, q: 1}] },
+            { name: "Tin (II) Fluoride", formula: "SnF2", mass: 156.706, rows: 2, elements: [{sym: "Sn", m: 118.710, q: 1}, {sym: "F", m: 18.998, q: 2}] },
+            { name: "Cobalt (II) Chloride", formula: "CoCl2", mass: 129.839, rows: 2, elements: [{sym: "Co", m: 58.933, q: 1}, {sym: "Cl", m: 35.453, q: 2}] },
+            { name: "Dinitrogen Pentoxide", formula: "N2O5", mass: 108.009, rows: 2, elements: [{sym: "N", m: 14.007, q: 2}, {sym: "O", m: 15.999, q: 5}] },
+            { name: "Phosphorus Trichloride", formula: "PCl3", mass: 137.333, rows: 2, elements: [{sym: "P", m: 30.974, q: 1}, {sym: "Cl", m: 35.453, q: 3}] },
+            { name: "Sulfur Hexafluoride", formula: "SF6", mass: 146.053, rows: 2, elements: [{sym: "S", m: 32.065, q: 1}, {sym: "F", m: 18.998, q: 6}] },
+            { name: "Carbon Tetrachloride", formula: "CCl4", mass: 153.823, rows: 2, elements: [{sym: "C", m: 12.011, q: 1}, {sym: "Cl", m: 35.453, q: 4}] },
+            { name: "Dinitrogen Tetroxide", formula: "N2O4", mass: 92.010, rows: 2, elements: [{sym: "N", m: 14.007, q: 2}, {sym: "O", m: 15.999, q: 4}] },
+            { name: "Boron Trifluoride", formula: "BF3", mass: 67.805, rows: 2, elements: [{sym: "B", m: 10.811, q: 1}, {sym: "F", m: 18.998, q: 3}] }
+        ];
+
+        const compoundsLevel3 = [
+            { name: "Calcium Carbonate", formula: "CaCO3", mass: 100.086, rows: 3, elements: [{sym: "Ca", m: 40.078, q: 1}, {sym: "C", m: 12.011, q: 1}, {sym: "O", m: 15.999, q: 3}] },
+            { name: "Sodium Hydroxide", formula: "NaOH", mass: 39.997, rows: 3, elements: [{sym: "Na", m: 22.990, q: 1}, {sym: "O", m: 15.999, q: 1}, {sym: "H", m: 1.008, q: 1}] },
+            { name: "Aluminum Sulfate", formula: "Al2(SO4)3", mass: 342.147, rows: 3, elements: [{sym: "Al", m: 26.982, q: 2}, {sym: "S", m: 32.065, q: 3}, {sym: "O", m: 15.999, q: 12}] },
+            { name: "Zinc Phosphate", formula: "Zn3(PO4)2", mass: 386.080, rows: 3, elements: [{sym: "Zn", m: 65.380, q: 3}, {sym: "P", m: 30.974, q: 2}, {sym: "O", m: 15.999, q: 8}] },
+            { name: "Calcium Hydroxide", formula: "Ca(OH)2", mass: 74.092, rows: 3, elements: [{sym: "Ca", m: 40.078, q: 1}, {sym: "O", m: 15.999, q: 2}, {sym: "H", m: 1.008, q: 2}] },
+            { name: "Magnesium Sulfate", formula: "MgSO4", mass: 120.366, rows: 3, elements: [{sym: "Mg", m: 24.305, q: 1}, {sym: "S", m: 32.065, q: 1}, {sym: "O", m: 15.999, q: 4}] },
+            { name: "Copper (II) Nitrate", formula: "Cu(NO3)2", mass: 187.554, rows: 3, elements: [{sym: "Cu", m: 63.546, q: 1}, {sym: "N", m: 14.007, q: 2}, {sym: "O", m: 15.999, q: 6}] }
+        ];
+
+        let currentProblems = [];
+
+        // --- Logic ---
+        function toSubscript(str) {
+            const map = { '0': '₀', '1': '₁', '2': '₂', '3': '₃', '4': '₄', '5': '₅', '6': '₆', '7': '₇', '8': '₈', '9': '₉' };
+            return str.replace(/[0-9]/g, m => map[m]);
+        }
+
+        function fromSubscript(str) {
+            const map = { '₀': '0', '₁': '1', '₂': '2', '₃': '3', '₄': '4', '₅': '5', '₆': '6', '₇': '7', '₈': '8', '₉': '9' };
+            return str.replace(/[₀-₉]/g, m => map[m]);
+        }
+
+        function handleFormulaInput(e) {
+            const input = e.target;
+            const start = input.selectionStart;
+            const oldVal = input.value;
+            const newVal = toSubscript(oldVal);
+            if (oldVal !== newVal) {
+                input.value = newVal;
+                input.selectionStart = input.selectionEnd = start;
+            }
+        }
+
+        function getRandomFrom(array) {
+            return array[Math.floor(Math.random() * array.length)];
+        }
+
+        function generateProblems() {
+            const container = document.getElementById('problems-container');
+            container.innerHTML = '';
+            
+            const p1 = { ...getRandomFrom(compoundsLevel1), level: "Level 1: Introductory" };
+            const p2 = { ...getRandomFrom(compoundsLevel2), level: "Level 2: Intermediate" };
+            const p3 = { ...getRandomFrom(compoundsLevel3), level: "Level 3: Advanced" };
+
+            currentProblems = [p1, p2, p3].map(p => ({
+                ...p,
+                attempts: 3,
+                formulaVerified: false
+            }));
+
+            currentProblems.forEach((problem, index) => {
+                const card = document.createElement('div');
+                card.className = "card";
+                
+                let rowsHtml = '';
+                for(let i=0; i<problem.rows; i++) {
+                    rowsHtml += `
+                        <div class="setup-row">
+                            <input type="text" class="inp-sym w-small" placeholder="Elem">
+                            <span class="operator">=</span>
+                            <input type="number" step="0.001" class="inp-mass w-large" placeholder="Mass">
+                            <input type="text" class="inp-unit unit-display w-small" placeholder="Unit">
+                            <span class="operator">x</span>
+                            <input type="number" class="inp-qty w-small" placeholder="Qty">
+                            <span class="operator">=</span>
+                            <input type="number" step="0.001" class="inp-total w-large" placeholder="Total">
+                            <input type="text" class="inp-total-unit unit-display w-small" placeholder="Unit">
+                        </div>
+                    `;
+                }
+
+                card.innerHTML = `
+                    <div class="problem-number">#${index + 1}</div>
+                    <div class="level-badge">${problem.level}</div>
+                    <h2>Calculate molar mass for <span class="compound-name">${problem.name}</span></h2>
+                    
+                    <div class="flex-row" style="margin-bottom: 20px;">
+                        <label>1. Chemical Formula:</label>
+                        <input type="text" id="formula-${index}" class="formula-input" placeholder="Enter Formula" 
+                            autocomplete="off" 
+                            oninput="handleFormulaInput(event)"
+                            onkeydown="if(event.key === 'Enter') verifyFormula(${index})">
+                        <button id="btn-formula-${index}" onclick="verifyFormula(${index})" class="btn-primary check-btn no-print">Check</button>
+                    </div>
+                    <div id="feedback-formula-${index}" class="feedback"></div>
+
+                    <div id="calc-section-${index}">
+                        <label>2. Setup Calculation:</label>
+                        <div class="calc-container">
+                            <div class="setup-rows-container">
+                                ${rowsHtml}
+                            </div>
+                            <div id="feedback-setup-${index}" class="feedback"></div>
+                        </div>
+
+                        <div class="final-answer">
+                            <div style="flex-grow: 1;">
+                                <label>3. Final Molar Mass</label>
+                                <input type="number" step="0.001" id="mass-${index}" placeholder="Total Mass" style="width: 100%; font-weight: bold;">
+                            </div>
+                            <div>
+                                <label>Units</label>
+                                <input type="text" id="units-${index}" placeholder="e.g. g/mol" style="width: 100px;">
+                            </div>
+                        </div>
+                        <div id="feedback-mass-${index}" class="feedback"></div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // --- Validation ---
+        function setStatus(element, status) {
+            element.classList.remove('correct', 'incorrect');
+            if(status === 'correct') element.classList.add('correct');
+            if(status === 'incorrect') element.classList.add('incorrect');
+        }
+
+        function checkUnits(input) {
+            const val = input.value.trim().toLowerCase().replace(/\s/g, '');
+            if (val === 'g/mol' || val === 'grams/mol') {
+                setStatus(input, 'correct');
+                return true;
+            } else {
+                setStatus(input, 'incorrect');
+                return false;
+            }
+        }
+
+        function verifyFormula(index) {
+            const problem = currentProblems[index];
+            if (problem.formulaVerified) return;
+
+            const input = document.getElementById(`formula-${index}`);
+            const feedback = document.getElementById(`feedback-formula-${index}`);
+            const btn = document.getElementById(`btn-formula-${index}`);
+
+            const userNormalVal = fromSubscript(input.value.trim());
+
+            if (userNormalVal === problem.formula) {
+                successFormula(index, "Correct!");
+            } else {
+                problem.attempts--;
+                feedback.classList.add('show');
+                if (userNormalVal.toLowerCase() === problem.formula.toLowerCase()) {
+                     if (problem.attempts > 0) {
+                        feedback.textContent = `Check capitalization! ${problem.attempts} attempts left.`;
+                        feedback.className = "feedback show text-warning";
+                        setStatus(input, 'incorrect');
+                    } else {
+                        failFormula(index);
+                    }
+                } else {
+                    if (problem.attempts > 0) {
+                        feedback.textContent = `Incorrect. ${problem.attempts} attempts left.`;
+                        feedback.className = "feedback show text-error";
+                        setStatus(input, 'incorrect');
+                    } else {
+                        failFormula(index);
+                    }
+                }
+            }
+        }
+
+        function successFormula(index, msg) {
+            const feedback = document.getElementById(`feedback-formula-${index}`);
+            const input = document.getElementById(`formula-${index}`);
+            const btn = document.getElementById(`btn-formula-${index}`);
+            
+            feedback.textContent = msg;
+            feedback.className = "feedback show text-success";
+            setStatus(input, 'correct');
+            input.disabled = true;
+            btn.style.display = 'none';
+            currentProblems[index].formulaVerified = true;
+        }
+
+        function failFormula(index) {
+            const problem = currentProblems[index];
+            const feedback = document.getElementById(`feedback-formula-${index}`);
+            const input = document.getElementById(`formula-${index}`);
+            const btn = document.getElementById(`btn-formula-${index}`);
+            
+            const correctDisplay = toSubscript(problem.formula);
+            feedback.innerHTML = `Out of attempts. Correct: <strong>${correctDisplay}</strong>`;
+            feedback.className = "feedback show text-primary";
+            input.value = correctDisplay;
+            setStatus(input, ''); 
+            input.style.backgroundColor = '#eff6ff';
+            input.style.borderColor = '#3b82f6';
+            input.disabled = true;
+            btn.style.display = 'none';
+            problem.formulaVerified = true;
+        }
+
+        function checkAnswers() {
+            currentProblems.forEach((problem, index) => {
+                // Formula Check (if skipped)
+                if (!problem.formulaVerified) {
+                    const input = document.getElementById(`formula-${index}`);
+                    const userVal = fromSubscript(input.value.trim());
+                    if (userVal === problem.formula) {
+                        successFormula(index, "Correct");
+                    } else {
+                        const fb = document.getElementById(`feedback-formula-${index}`);
+                        fb.textContent = "Please verify formula first.";
+                        fb.className = "feedback show text-error";
+                    }
+                }
+
+                // Setup Validation
+                const setupContainer = document.querySelector(`#calc-section-${index} .setup-rows-container`);
+                const rows = setupContainer.querySelectorAll('.setup-row');
+                const setupFb = document.getElementById(`feedback-setup-${index}`);
+                
+                let allRowsCorrect = true;
+
+                rows.forEach(row => {
+                    const inpSym = row.querySelector('.inp-sym');
+                    const inpMass = row.querySelector('.inp-mass');
+                    const inpUnit1 = row.querySelector('.inp-unit');
+                    const inpQty = row.querySelector('.inp-qty');
+                    const inpTotal = row.querySelector('.inp-total');
+                    const inpUnit2 = row.querySelector('.inp-total-unit');
+
+                    const userSym = inpSym.value.trim();
+                    const elData = problem.elements.find(e => e.sym.toLowerCase() === userSym.toLowerCase());
+
+                    if (elData) {
+                        setStatus(inpSym, 'correct');
+                        
+                        // Mass (0.005 tolerance)
+                        const mVal = parseFloat(inpMass.value);
+                        if (!isNaN(mVal) && Math.abs(mVal - elData.m) <= 0.005) setStatus(inpMass, 'correct');
+                        else { setStatus(inpMass, 'incorrect'); allRowsCorrect = false; }
+
+                        // Qty
+                        if (parseInt(inpQty.value) === elData.q) setStatus(inpQty, 'correct');
+                        else { setStatus(inpQty, 'incorrect'); allRowsCorrect = false; }
+
+                        // Total (0.01 tolerance)
+                        const tVal = parseFloat(inpTotal.value);
+                        if (!isNaN(tVal) && Math.abs(tVal - (elData.m * elData.q)) <= 0.01) setStatus(inpTotal, 'correct');
+                        else { setStatus(inpTotal, 'incorrect'); allRowsCorrect = false; }
+
+                        // Units
+                        if (!checkUnits(inpUnit1)) allRowsCorrect = false;
+                        if (!checkUnits(inpUnit2)) allRowsCorrect = false;
+
+                    } else {
+                        if(userSym) setStatus(inpSym, 'incorrect');
+                        if(inpMass.value) setStatus(inpMass, 'incorrect');
+                        allRowsCorrect = false;
+                    }
+                });
+
+                setupFb.className = allRowsCorrect ? "feedback show text-success" : "feedback show text-error";
+                setupFb.textContent = allRowsCorrect ? "Setup correct!" : "Check highlighted fields.";
+
+                // Final Mass Validation
+                const massInp = document.getElementById(`mass-${index}`);
+                const unitInp = document.getElementById(`units-${index}`);
+                const massFb = document.getElementById(`feedback-mass-${index}`);
+
+                const userMass = parseFloat(massInp.value);
+                const isMassCorrect = (!isNaN(userMass) && Math.abs(userMass - problem.mass) <= 0.05);
+                const isUnitCorrect = checkUnits(unitInp);
+
+                setStatus(massInp, isMassCorrect ? 'correct' : 'incorrect');
+                
+                if (isMassCorrect && isUnitCorrect) {
+                    massFb.textContent = `Correct! (${problem.mass} g/mol)`;
+                    massFb.className = "feedback show text-success";
+                } else {
+                    massFb.textContent = isMassCorrect ? "Mass correct, check units." : `Incorrect mass. Answer: ${problem.mass}`;
+                    massFb.className = "feedback show text-error";
+                }
+            });
+        }
+
+        // Init
+        window.onload = generateProblems;
+    </script>
+</body>
+</html>
